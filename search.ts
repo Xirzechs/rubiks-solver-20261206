@@ -6,6 +6,10 @@ import { applyMoves, clone, isSolved, MOVE_NAMES } from './cube.ts';
 import { coordsOf, twistMove, flipMove, sliceMove, cornerMove, edgeMove, slicePermMove, h1, h2, P2 } from './coords.ts';
 
 const OPP = [3, 4, 5, 0, 1, 2]; // opposite face of U R F D L B
+// Fixed shuffled move order for phase-1 enumeration: DFS in plain 0..17 order
+// samples U-heavy G1 states first; a shuffled order samples more diverse G1
+// states, which is where shorter phase-2 totals come from. Deterministic.
+const ORDER = [7, 2, 13, 0, 16, 5, 10, 3, 15, 1, 8, 12, 4, 17, 6, 11, 9, 14];
 function allowed(m, prevFace) {
   const f = (m / 3) | 0;
   if (f === prevFace) return false;
@@ -24,7 +28,7 @@ function dfs1(tw, fl, sl, depth, maxDepth, prevFace, path, out, b) {
   }
   if (depth === maxDepth) return false;
   if (h1(tw, fl, sl) > maxDepth - depth) return false;
-  for (let m = 0; m < 18; m++) {
+  for (const m of ORDER) {
     if (!allowed(m, prevFace)) continue;
     path.push(m);
     const stop = dfs1(twistMove[tw * 18 + m], flipMove[fl * 18 + m], sliceMove[sl * 18 + m], depth + 1, maxDepth, (m / 3) | 0, path, out, b);
